@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Étudiants</title>
+</head>
+<body style="font-family:sans-serif;padding:16px">
+<h1>PDF Étudiants</h1>
+<p>Écrivez votre exercice :</p>
+<textarea id="ex" rows="8" style="width:100%"></textarea>
+<button onclick="document.getElementById('res').textContent=document.getElementById('ex').value;window.print()">Créer mon PDF</button>
+<p id="res" style="white-space:pre-wrap"></p>
+</body>
+</html>
