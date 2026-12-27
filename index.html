@@ -14,6 +14,7 @@ textarea{width:100%;box-sizing:border-box;font-size:16px}
 button{font-size:16px;padding:12px;margin:8px 8px 8px 0}
 input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:4px 0 8px}
 #res{white-space:pre-wrap}
+.sponsor{display:block;text-align:center;background:#1565C0;color:#fff;padding:14px;border-radius:8px;text-decoration:none;margin-top:24px}
 </style>
 </head>
 <body>
@@ -30,6 +31,7 @@ input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:4px 0 
 <button onclick="creerPDF()">Créer mon PDF</button>
 <button onclick="effacer()">Effacer</button>
 <p id="res"></p>
+<a class="sponsor" href="tel:+243993300388">📞 Devenir sponsor : appeler Medi chily</a>
 <script>
 var ex=document.getElementById('ex');
 var res=document.getElementById('res');
@@ -66,6 +68,8 @@ function creerPDF(){
     doc.text(ligne,15,y);
     y+=7;
   });
+  if(y>275){doc.addPage();y=20;}
+  doc.text('Devenir sponsor : Medi chily, +243993300388',15,y+7);
   doc.save('mon-exercice.pdf');
 }
 </script>
