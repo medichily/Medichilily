@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -15,17 +16,26 @@ button{font-size:16px;padding:12px;margin:8px 8px 8px 0}
 <body>
 <h1>PDF Étudiants</h1>
 <div class="cache">
-<p>Écrivez votre exercice :</p>
-<textarea id="ex" rows="8"></textarea>
-<button onclick="creer()">Créer mon PDF</button>
+<p>Écrivez votre exercice ou votre question (sans informations personnelles). Les réponses viennent d'une IA : vérifiez-les.</p>
+<textarea id="ex" rows="6"></textarea>
+<button onclick="repondre()">Résoudre</button>
+<button onclick="window.print()">Créer mon PDF</button>
 <button onclick="effacer()">Effacer</button>
 </div>
 <p id="res"></p>
 <script>
 var ex=document.getElementById('ex');
 var res=document.getElementById('res');
-function creer(){res.textContent=ex.value;window.print();}
 function effacer(){ex.value='';res.textContent='';}
+function repondre(){
+  var q=ex.value.trim();
+  if(!q)return;
+  res.textContent='Recherche de la réponse...';
+  fetch('https://pdfetudiants.chilymedi7.workers.dev',{method:'POST',body:q})
+  .then(function(r){return r.text();})
+  .then(function(t){res.textContent=q+'\n\n'+t;})
+  .catch(function(){res.textContent='Vérifiez votre connexion.';});
+}
 </script>
 </body>
 </html>
