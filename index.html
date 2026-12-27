@@ -1,15 +1,30 @@
-<!DOCTYPE html>
-<html lang="fr">
+"fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF Étudiants</title>
+<style>
+body{font-family:sans-serif;padding:16px}
+textarea{width:100%;box-sizing:border-box;font-size:16px}
+button{font-size:16px;padding:12px;margin:8px 8px 8px 0}
+#res{white-space:pre-wrap}
+@media print{.cache{display:none}}
+</style>
 </head>
-<body style="font-family:sans-serif;padding:16px">
+<body>
 <h1>PDF Étudiants</h1>
+<div class="cache">
 <p>Écrivez votre exercice :</p>
-<textarea id="ex" rows="8" style="width:100%"></textarea>
-<button onclick="document.getElementById('res').textContent=document.getElementById('ex').value;window.print()">Créer mon PDF</button>
-<p id="res" style="white-space:pre-wrap"></p>
+<textarea id="ex" rows="8"></textarea>
+<button onclick="creer()">Créer mon PDF</button>
+<button onclick="effacer()">Effacer</button>
+</div>
+<p id="res"></p>
+<script>
+var ex=document.getElementById('ex');
+var res=document.getElementById('res');
+function creer(){res.textContent=ex.value;window.print();}
+function effacer(){ex.value='';res.textContent='';}
+</script>
 </body>
 </html>
