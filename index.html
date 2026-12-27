@@ -1,40 +1,57 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF Étudiants</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 body{font-family:sans-serif;padding:16px}
 textarea{width:100%;box-sizing:border-box;font-size:16px}
 button{font-size:16px;padding:12px;margin:8px 8px 8px 0}
 #res{white-space:pre-wrap}
-@media print{.cache{display:none}}
 </style>
 </head>
 <body>
 <h1>PDF Étudiants</h1>
-<div class="cache">
 <p>Écrivez votre exercice ou votre question (sans informations personnelles). Les réponses viennent d'une IA : vérifiez-les.</p>
 <textarea id="ex" rows="6"></textarea>
 <button onclick="repondre()">Résoudre</button>
-<button onclick="window.print()">Créer mon PDF</button>
+<button onclick="creerPDF()">Créer mon PDF</button>
 <button onclick="effacer()">Effacer</button>
-</div>
 <p id="res"></p>
 <script>
 var ex=document.getElementById('ex');
 var res=document.getElementById('res');
-function effacer(){ex.value='';res.textContent='';}
+var pret='';
+function effacer(){ex.value='';res.textContent='';pret='';}
 function repondre(){
   var q=ex.value.trim();
   if(!q)return;
+  pret='';
   res.textContent='Recherche de la réponse...';
   fetch('https://pdfetudiants.chilymedi7.workers.dev',{method:'POST',body:q})
-  .then(function(r){return r.text();})
-  .then(function(t){res.textContent=q+'\n\n'+t;})
+  .then(function(r){
+    return r.text().then(function(t){
+      res.textContent=q+'\n\n'+t;
+      if(r.ok)pret=res.textContent;
+    });
+  })
   .catch(function(){res.textContent='Vérifiez votre connexion.';});
+}
+function creerPDF(){
+  if(!pret){alert("Touchez d'abord Résoudre et attendez la réponse.");return;}
+  var doc=new jspdf.jsPDF();
+  doc.setFontSize(16);
+  doc.text('PDF Étudiants',15,20);
+  doc.setFontSize(12);
+  var y=32;
+  doc.splitTextToSize(pret,180).forEach(function(ligne){
+    if(y>282){doc.addPage();y=20;}
+    doc.text(ligne,15,y);
+    y+=7;
+  });
+  doc.save('mon-exercice.pdf');
 }
 </script>
 </body>
