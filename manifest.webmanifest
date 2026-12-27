@@ -1,0 +1,9 @@
+{
+  "name": "PDF Étudiants",
+  "short_name": "PDF Étudiants",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1565C0",
+  "icons": [{"src": "icone.png", "sizes": "512x512", "type": "image/png"}]
+}
