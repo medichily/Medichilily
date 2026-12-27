@@ -28,6 +28,9 @@ h2{text-transform:uppercase;text-decoration:underline;text-align:center}
 <input id="prenom" placeholder="Prénoms">
 <input id="classe" placeholder="Classe ou cycle">
 <textarea id="ex" placeholder="Votre exercice ou question" rows="6"></textarea>
+<p>📷 Ou photographiez l'exercice (sans visage ni nom) :</p>
+<input id="photo" type="file" accept="image/*" onchange="choisir()">
+<img id="apercu" style="max-width:100%;display:none">
 <h2>Projet</h2>
 <textarea id="projet" rows="5" placeholder="Notes de votre projet"></textarea>
 <button onclick="repondre()">Résoudre</button>
@@ -39,17 +42,38 @@ h2{text-transform:uppercase;text-decoration:underline;text-align:center}
 var ex=document.getElementById('ex');
 var res=document.getElementById('res');
 var pret='';
+var img='';
+function choisir(){
+  img='';
+  var f=document.getElementById('photo').files[0];
+  var a=document.getElementById('apercu');
+  a.style.display='none';
+  if(!f)return;
+  var u=URL.createObjectURL(f);
+  var i=new Image();
+  i.onload=function(){
+    var k=Math.min(1,1600/Math.max(i.width,i.height));
+    var c=document.createElement('canvas');
+    c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);
+    c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    img=c.toDataURL('image/jpeg',0.8);
+    a.src=img;a.style.display='block';
+    URL.revokeObjectURL(u);
+  };
+  i.onerror=function(){alert('Image illisible.');};
+  i.src=u;
+}
 function val(id){return document.getElementById(id).value.trim();}
-function effacer(){['titre','nom','postnom','prenom','classe','projet'].forEach(function(id){document.getElementById(id).value='';});ex.value='';res.textContent='';pret='';}
+function effacer(){['titre','nom','postnom','prenom','classe','projet'].forEach(function(id){document.getElementById(id).value='';});ex.value='';res.textContent='';pret='';img='';document.getElementById('photo').value='';document.getElementById('apercu').style.display='none';}
 function repondre(){
   var q=ex.value.trim();
-  if(!q)return;
+  if(!q&&!img)return;
   pret='';
   res.textContent='Recherche de la réponse...';
-  fetch('https://pdfetudiants.chilymedi7.workers.dev',{method:'POST',body:q})
+  fetch('https://pdfetudiants.chilymedi7.workers.dev',{method:'POST',body:img?JSON.stringify({img:img,q:q}):q})
   .then(function(r){
     return r.text().then(function(t){
-      res.textContent=q+'\n\n'+t;
+      res.textContent=(q||'Exercice en photo')+'\n\n'+t;
       if(r.ok)pret=res.textContent;
     });
   })
