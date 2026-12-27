@@ -15,10 +15,12 @@ button{font-size:16px;padding:12px;margin:8px 8px 8px 0}
 input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:4px 0 8px}
 #res{white-space:pre-wrap}
 h2{text-transform:uppercase;text-decoration:underline;text-align:center}
+#titre{text-align:center;text-transform:uppercase;text-decoration:underline;font-weight:bold}
 .sponsor{display:block;text-align:center;background:#1565C0;color:#fff;padding:14px;border-radius:8px;text-decoration:none;margin-top:24px}
 </style>
 </head>
 <body>
+<input id="titre" placeholder="Nom du projet">
 <h1>PDF Étudiants</h1>
 <p>Écrivez votre exercice ou votre question (n'y mettez pas d'informations personnelles). Les réponses viennent d'une IA : vérifiez-les.</p>
 <input id="nom" placeholder="Noms">
@@ -38,7 +40,7 @@ var ex=document.getElementById('ex');
 var res=document.getElementById('res');
 var pret='';
 function val(id){return document.getElementById(id).value.trim();}
-function effacer(){['nom','postnom','prenom','classe','projet'].forEach(function(id){document.getElementById(id).value='';});ex.value='';res.textContent='';pret='';}
+function effacer(){['titre','nom','postnom','prenom','classe','projet'].forEach(function(id){document.getElementById(id).value='';});ex.value='';res.textContent='';pret='';}
 function repondre(){
   var q=ex.value.trim();
   if(!q)return;
@@ -61,9 +63,20 @@ function creerPDF(){
   if(projet)texte+='\n\nPROJET\n'+projet;
   var doc=new jspdf.jsPDF();
   doc.setFontSize(16);
-  doc.text('PDF Étudiants',15,20);
+  var y=20;
+  var titre=val('titre').toUpperCase();
+  if(titre){
+    doc.splitTextToSize(titre,170).forEach(function(t){
+      var l=doc.getTextWidth(t);
+      doc.text(t,105-l/2,y);
+      doc.line(105-l/2,y+1.5,105+l/2,y+1.5);
+      y+=9;
+    });
+    y+=4;
+  }
+  doc.text('PDF Étudiants',15,y);
   doc.setFontSize(12);
-  var y=32;
+  y+=12;
   doc.splitTextToSize(texte,180).forEach(function(ligne){
     if(y>282){doc.addPage();y=20;}
     var x=15;
