@@ -14,6 +14,7 @@ textarea{width:100%;box-sizing:border-box;font-size:16px}
 button{font-size:16px;padding:12px;margin:8px 8px 8px 0}
 input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:4px 0 8px}
 #res{white-space:pre-wrap}
+h2{text-transform:uppercase;text-decoration:underline;text-align:center}
 .sponsor{display:block;text-align:center;background:#1565C0;color:#fff;padding:14px;border-radius:8px;text-decoration:none;margin-top:24px}
 </style>
 </head>
@@ -57,7 +58,7 @@ function creerPDF(){
   if(!pret&&!projet){alert("Touchez d'abord Résoudre, ou écrivez vos notes de projet.");return;}
   var texte='Noms : '+val('nom')+'\nPost-nom : '+val('postnom')+'\nPrénoms : '+val('prenom')+'\nClasse ou cycle : '+val('classe');
   if(pret)texte+='\n\n'+pret;
-  if(projet)texte+='\n\nProjet :\n'+projet;
+  if(projet)texte+='\n\nPROJET\n'+projet;
   var doc=new jspdf.jsPDF();
   doc.setFontSize(16);
   doc.text('PDF Étudiants',15,20);
@@ -65,13 +66,10 @@ function creerPDF(){
   var y=32;
   doc.splitTextToSize(texte,180).forEach(function(ligne){
     if(y>282){doc.addPage();y=20;}
-    doc.text(ligne,15,y);
+    var x=15;
+    if(ligne==='PROJET'){var l=doc.getTextWidth(ligne);x=105-l/2;doc.line(x,y+1,x+l,y+1);}
+    doc.text(ligne,x,y);
     y+=7;
   });
   if(y>275){doc.addPage();y=20;}
-  doc.text('Devenir sponsor : Medi chily, +243993300388',15,y+7);
-  doc.save('mon-exercice.pdf');
-}
-</script>
-</body>
-</html>
+  doc.text('Devenir sponsor : Med
