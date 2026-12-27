@@ -9,13 +9,19 @@
 body{font-family:sans-serif;padding:16px}
 textarea{width:100%;box-sizing:border-box;font-size:16px}
 button{font-size:16px;padding:12px;margin:8px 8px 8px 0}
+input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:4px 0 8px}
 #res{white-space:pre-wrap}
 </style>
 </head>
 <body>
 <h1>PDF Étudiants</h1>
-<p>Écrivez votre exercice ou votre question (sans informations personnelles). Les réponses viennent d'une IA : vérifiez-les.</p>
-<textarea id="ex" rows="6"></textarea>
+<p>Écrivez votre exercice ou votre question (n'y mettez pas d'informations personnelles). Les réponses viennent d'une IA : vérifiez-les.</p>
+<input id="nom" placeholder="Noms">
+<input id="prenom" placeholder="Prénoms">
+<input id="classe" placeholder="Classe ou cycle">
+<textarea id="ex" placeholder="Votre exercice ou question" rows="6"></textarea>
+<h2>Projet</h2>
+<textarea id="projet" rows="5" placeholder="Notes de votre projet"></textarea>
 <button onclick="repondre()">Résoudre</button>
 <button onclick="creerPDF()">Créer mon PDF</button>
 <button onclick="effacer()">Effacer</button>
@@ -24,7 +30,8 @@ button{font-size:16px;padding:12px;margin:8px 8px 8px 0}
 var ex=document.getElementById('ex');
 var res=document.getElementById('res');
 var pret='';
-function effacer(){ex.value='';res.textContent='';pret='';}
+function val(id){return document.getElementById(id).value.trim();}
+function effacer(){['nom','prenom','classe','projet'].forEach(function(id){document.getElementById(id).value='';});ex.value='';res.textContent='';pret='';}
 function repondre(){
   var q=ex.value.trim();
   if(!q)return;
@@ -40,13 +47,17 @@ function repondre(){
   .catch(function(){res.textContent='Vérifiez votre connexion.';});
 }
 function creerPDF(){
-  if(!pret){alert("Touchez d'abord Résoudre et attendez la réponse.");return;}
+  var projet=val('projet');
+  if(!pret&&!projet){alert("Touchez d'abord Résoudre, ou écrivez vos notes de projet.");return;}
+  var texte='Noms : '+val('nom')+'\nPrénoms : '+val('prenom')+'\nClasse ou cycle : '+val('classe');
+  if(pret)texte+='\n\n'+pret;
+  if(projet)texte+='\n\nProjet :\n'+projet;
   var doc=new jspdf.jsPDF();
   doc.setFontSize(16);
   doc.text('PDF Étudiants',15,20);
   doc.setFontSize(12);
   var y=32;
-  doc.splitTextToSize(pret,180).forEach(function(ligne){
+  doc.splitTextToSize(texte,180).forEach(function(ligne){
     if(y>282){doc.addPage();y=20;}
     doc.text(ligne,15,y);
     y+=7;
