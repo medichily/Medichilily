@@ -31,9 +31,10 @@ h2{text-transform:uppercase;text-decoration:underline;text-align:center}
 <p>📷 Ou photographiez l'exercice (sans visage ni nom) :</p>
 <input id="photo" type="file" accept="image/*" onchange="choisir()">
 <img id="apercu" style="max-width:100%;display:none">
-<h2>Projet</h2>
-<textarea id="projet" rows="5" placeholder="Notes de votre projet"></textarea>
+<h2>Résumé</h2>
+<textarea id="projet" rows="5" placeholder="Notes de votre résumé"></textarea>
 <button onclick="repondre()">Résoudre</button>
+<button onclick="resumer()">Résumé</button>
 <button onclick="creerPDF()">Créer mon PDF</button>
 <button onclick="effacer()">Effacer</button>
 <p id="res"></p>
@@ -43,6 +44,29 @@ var ex=document.getElementById('ex');
 var res=document.getElementById('res');
 var pret='';
 var img='';
+var auto='';
+var zone=document.getElementById('projet');
+function resumer(){
+  var q=ex.value.trim();
+  var texte=pret||q;
+  if(!texte&&!img){alert('Écrivez ou photographiez d\'abord le problème.');return;}
+  if(zone.value.trim()&&zone.value!==auto&&!confirm('Remplacer vos notes par le résumé ?'))return;
+  var demande='Résume en 3 à 5 phrases simples, en français, ';
+  var corps=texte?demande+(pret?'le problème et sa résolution':'ce problème, sans le résoudre')+' :\n\n'+texte:JSON.stringify({img:img,q:demande+'le problème sur cette photo, sans le résoudre.'});
+  var avant=zone.value;
+  zone.value='';auto='';
+  zone.placeholder='Résumé en cours...';
+  fetch('https://pdfetudiants.chilymedi7.workers.dev',{method:'POST',body:corps})
+  .then(function(r){
+    if(!r.ok)throw new Error();
+    return r.text();
+  })
+  .then(function(t){
+    if(!zone.value.trim()){zone.value=t.trim();auto=zone.value;}
+    zone.placeholder='Notes de votre résumé';
+  })
+  .catch(function(){if(!zone.value)zone.value=avant;zone.placeholder='Résumé impossible. Réessayez.';});
+}
 function choisir(){
   img='';
   var f=document.getElementById('photo').files[0];
@@ -64,11 +88,14 @@ function choisir(){
   i.src=u;
 }
 function val(id){return document.getElementById(id).value.trim();}
-function effacer(){['titre','nom','postnom','prenom','classe','projet'].forEach(function(id){document.getElementById(id).value='';});ex.value='';res.textContent='';pret='';img='';document.getElementById('photo').value='';document.getElementById('apercu').style.display='none';}
+function effacer(){['titre','nom','postnom','prenom','classe','projet'].forEach(function(id){document.getElementById(id).value='';});ex.value='';res.textContent='';pret='';img='';auto='';zone.placeholder='Notes de votre résumé';document.getElementById('photo').value='';document.getElementById('apercu').style.display='none';}
 function repondre(){
   var q=ex.value.trim();
   if(!q&&!img)return;
   pret='';
+  if(auto&&zone.value===auto)zone.value='';
+  auto='';
+  zone.placeholder='Notes de votre résumé';
   res.textContent='Recherche de la réponse...';
   fetch('https://pdfetudiants.chilymedi7.workers.dev',{method:'POST',body:img?JSON.stringify({img:img,q:q}):q})
   .then(function(r){
@@ -81,10 +108,10 @@ function repondre(){
 }
 function creerPDF(){
   var projet=val('projet');
-  if(!pret&&!projet){alert("Touchez d'abord Résoudre, ou écrivez vos notes de projet.");return;}
+  if(!pret&&!projet){alert("Touchez d'abord Résoudre, ou écrivez vos notes de résumé.");return;}
   var texte='Noms : '+val('nom')+'\nPost-nom : '+val('postnom')+'\nPrénoms : '+val('prenom')+'\nClasse ou cycle : '+val('classe');
   if(pret)texte+='\n\n'+pret;
-  if(projet)texte+='\n\nPROJET\n'+projet;
+  if(projet)texte+='\n\nRÉSUMÉ\n'+projet;
   var doc=new jspdf.jsPDF();
   doc.setFontSize(16);
   var y=20;
@@ -104,7 +131,7 @@ function creerPDF(){
   doc.splitTextToSize(texte,180).forEach(function(ligne){
     if(y>282){doc.addPage();y=20;}
     var x=15;
-    if(ligne==='PROJET'){var l=doc.getTextWidth(ligne);x=105-l/2;doc.line(x,y+1,x+l,y+1);}
+    if(ligne==='RÉSUMÉ'){var l=doc.getTextWidth(ligne);x=105-l/2;doc.line(x,y+1,x+l,y+1);}
     doc.text(ligne,x,y);
     y+=7;
   });
