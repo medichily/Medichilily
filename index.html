@@ -1,144 +1,319 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PDF Étudiants</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icone.png">
-<meta name="theme-color" content="#1565C0">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<style>
-body{font-family:sans-serif;padding:16px}
-textarea{width:100%;box-sizing:border-box;font-size:16px}
-button{font-size:16px;padding:12px;margin:8px 8px 8px 0}
-input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:4px 0 8px}
-#res{white-space:pre-wrap}
-h2{text-transform:uppercase;text-decoration:underline;text-align:center}
-#titre{text-align:center;text-transform:uppercase;text-decoration:underline;font-weight:bold}
-.sponsor{display:block;text-align:center;background:#1565C0;color:#fff;padding:14px;border-radius:8px;text-decoration:none;margin-top:24px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>PDF Étudiants</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone.png">
+  <meta name="theme-color" content="#1565C0">
+  <meta name="description" content="Résolvez vos exercices scolaires avec l'IA et créez un PDF propre">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #1565C0;
+      --primary-dark: #0D47A1;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #666;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      max-width: 680px;
+      margin: 0 auto;
+      padding-bottom: 40px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      color: var(--primary-dark);
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #444;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 16px;
+      margin-bottom: 12px;
+      background: #fafafa;
+      transition: border 0.2s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 100px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 500px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    button {
+      flex: 1;
+      min-width: 140px;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e3f2fd; color: var(--primary-dark); }
+    .btn-danger { background: #ffebee; color: #c62828; }
+    #apercu {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+    }
+    #res {
+      white-space: pre-wrap;
+      background: #f8f9fa;
+      padding: 16px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 0.95rem;
+      min-height: 40px;
+      border-left: 4px solid var(--primary);
+    }
+    .sponsor {
+      display: block;
+      text-align: center;
+      background: var(--primary);
+      color: white;
+      padding: 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      margin-top: 24px;
+      box-shadow: var(--shadow);
+    }
+    .sponsor:hover { background: var(--primary-dark); }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+  </style>
 </head>
 <body>
-<input id="titre" placeholder="Nom du projet">
-<h1>PDF Étudiants</h1>
-<p>Écrivez votre exercice ou votre question (n'y mettez pas d'informations personnelles). Les réponses viennent d'une IA : vérifiez-les.</p>
-<input id="nom" placeholder="Noms">
-<input id="postnom" placeholder="Post-nom">
-<input id="prenom" placeholder="Prénoms">
-<input id="classe" placeholder="Classe ou cycle">
-<textarea id="ex" placeholder="Votre exercice ou question" rows="6"></textarea>
-<p>📷 Ou photographiez l'exercice (sans visage ni nom) :</p>
-<input id="photo" type="file" accept="image/*" onchange="choisir()">
-<img id="apercu" style="max-width:100%;display:none">
-<h2>Résumé</h2>
-<textarea id="projet" rows="5" placeholder="Notes de votre résumé"></textarea>
-<button onclick="repondre()">Résoudre</button>
-<button onclick="resumer()">Résumé</button>
-<button onclick="creerPDF()">Créer mon PDF</button>
-<button onclick="effacer()">Effacer</button>
-<p id="res"></p>
-<a class="sponsor" href="tel:+243993300388">📞 Devenir sponsor : appeler Medi chily</a>
-<script>
-var ex=document.getElementById('ex');
-var res=document.getElementById('res');
-var pret='';
-var img='';
-var auto='';
-var zone=document.getElementById('projet');
-function resumer(){
-  var q=ex.value.trim();
-  var texte=pret||q;
-  if(!texte&&!img){alert('Écrivez ou photographiez d\'abord le problème.');return;}
-  if(zone.value.trim()&&zone.value!==auto&&!confirm('Remplacer vos notes par le résumé ?'))return;
-  var demande='Résume en 3 à 5 phrases simples, en français, ';
-  var corps=texte?demande+(pret?'le problème et sa résolution':'ce problème, sans le résoudre')+' :\n\n'+texte:JSON.stringify({img:img,q:demande+'le problème sur cette photo, sans le résoudre.'});
-  var avant=zone.value;
-  zone.value='';auto='';
-  zone.placeholder='Résumé en cours...';
-  fetch('https://pdfetudiants.chilymedi7.workers.dev',{method:'POST',body:corps})
-  .then(function(r){
-    if(!r.ok)throw new Error();
-    return r.text();
-  })
-  .then(function(t){
-    if(!zone.value.trim()){zone.value=t.trim();auto=zone.value;}
-    zone.placeholder='Notes de votre résumé';
-  })
-  .catch(function(){if(!zone.value)zone.value=avant;zone.placeholder='Résumé impossible. Réessayez.';});
-}
-function choisir(){
-  img='';
-  var f=document.getElementById('photo').files[0];
-  var a=document.getElementById('apercu');
-  a.style.display='none';
-  if(!f)return;
-  var u=URL.createObjectURL(f);
-  var i=new Image();
-  i.onload=function(){
-    var k=Math.min(1,1600/Math.max(i.width,i.height));
-    var c=document.createElement('canvas');
-    c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);
-    c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-    img=c.toDataURL('image/jpeg',0.8);
-    a.src=img;a.style.display='block';
-    URL.revokeObjectURL(u);
-  };
-  i.onerror=function(){alert('Image illisible.');};
-  i.src=u;
-}
-function val(id){return document.getElementById(id).value.trim();}
-function effacer(){['titre','nom','postnom','prenom','classe','projet'].forEach(function(id){document.getElementById(id).value='';});ex.value='';res.textContent='';pret='';img='';auto='';zone.placeholder='Notes de votre résumé';document.getElementById('photo').value='';document.getElementById('apercu').style.display='none';}
-function repondre(){
-  var q=ex.value.trim();
-  if(!q&&!img)return;
-  pret='';
-  if(auto&&zone.value===auto)zone.value='';
-  auto='';
-  zone.placeholder='Notes de votre résumé';
-  res.textContent='Recherche de la réponse...';
-  fetch('https://pdfetudiants.chilymedi7.workers.dev',{method:'POST',body:img?JSON.stringify({img:img,q:q}):q})
-  .then(function(r){
-    return r.text().then(function(t){
-      res.textContent=(q||'Exercice en photo')+'\n\n'+t;
-      if(r.ok)pret=res.textContent;
-    });
-  })
-  .catch(function(){res.textContent='Vérifiez votre connexion.';});
-}
-function creerPDF(){
-  var projet=val('projet');
-  if(!pret&&!projet){alert("Touchez d'abord Résoudre, ou écrivez vos notes de résumé.");return;}
-  var texte='Noms : '+val('nom')+'\nPost-nom : '+val('postnom')+'\nPrénoms : '+val('prenom')+'\nClasse ou cycle : '+val('classe');
-  if(pret)texte+='\n\n'+pret;
-  if(projet)texte+='\n\nRÉSUMÉ\n'+projet;
-  var doc=new jspdf.jsPDF();
-  doc.setFontSize(16);
-  var y=20;
-  var titre=val('titre').toUpperCase();
-  if(titre){
-    doc.splitTextToSize(titre,170).forEach(function(t){
-      var l=doc.getTextWidth(t);
-      doc.text(t,105-l/2,y);
-      doc.line(105-l/2,y+1.5,105+l/2,y+1.5);
-      y+=9;
-    });
-    y+=4;
-  }
-  doc.text('PDF Étudiants',15,y);
-  doc.setFontSize(12);
-  y+=12;
-  doc.splitTextToSize(texte,180).forEach(function(ligne){
-    if(y>282){doc.addPage();y=20;}
-    var x=15;
-    if(ligne==='RÉSUMÉ'){var l=doc.getTextWidth(ligne);x=105-l/2;doc.line(x,y+1,x+l,y+1);}
-    doc.text(ligne,x,y);
-    y+=7;
-  });
-  if(y>275){doc.addPage();y=20;}
-  doc.text('Devenir sponsor : Medi chily, +243993300388',15,y+7);
-  doc.save('mon-exercice.pdf');
-}
-</script>
+  <header>
+    <h1>PDF Étudiants</h1>
+    <p>Résolvez vos exercices avec l’IA et générez un PDF propre</p>
+  </header>
+
+  <div class="card">
+    <h2>Informations</h2>
+    <label>Nom du projet / exercice</label>
+    <input id="titre" placeholder="Ex : Exercice de mathématiques">
+
+    <div class="grid-2">
+      <div>
+        <label>Nom</label>
+        <input id="nom" placeholder="Nom">
+      </div>
+      <div>
+        <label>Post-nom</label>
+        <input id="postnom" placeholder="Post-nom">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>Prénom(s)</label>
+        <input id="prenom" placeholder="Prénoms">
+      </div>
+      <div>
+        <label>Classe / Cycle</label>
+        <input id="classe" placeholder="Ex : 4ème A">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Votre exercice</h2>
+    <p class="hint">N’y mettez pas d’informations personnelles. Les réponses viennent d’une IA : vérifiez-les toujours.</p>
+    <textarea id="ex" placeholder="Écrivez ici votre exercice ou votre question..."></textarea>
+
+    <label>📷 Ou photographiez l’exercice (sans visage ni nom)</label>
+    <input id="photo" type="file" accept="image/*" onchange="choisir()">
+    <img id="apercu" alt="Aperçu de la photo">
+  </div>
+
+  <div class="card">
+    <h2>Résumé / Notes</h2>
+    <textarea id="projet" rows="4" placeholder="Notes de votre résumé (ou généré automatiquement)"></textarea>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn-primary" onclick="repondre()">Résoudre</button>
+    <button class="btn-secondary" onclick="resumer()">Résumé</button>
+    <button class="btn-primary" onclick="creerPDF()">Créer mon PDF</button>
+    <button class="btn-danger" onclick="effacer()">Effacer</button>
+  </div>
+
+  <div id="res"></div>
+
+  <a class="sponsor" href="tel:+243993300388">📞 Devenir sponsor — Appeler Medi chily</a>
+
+  <script>
+    // === Même logique que ton code original (inchangée) ===
+    var ex = document.getElementById('ex');
+    var res = document.getElementById('res');
+    var pret = '';
+    var img = '';
+    var auto = '';
+    var zone = document.getElementById('projet');
+
+    function resumer() {
+      var q = ex.value.trim();
+      var texte = pret || q;
+      if (!texte && !img) { alert('Écrivez ou photographiez d\'abord le problème.'); return; }
+      if (zone.value.trim() && zone.value !== auto && !confirm('Remplacer vos notes par le résumé ?')) return;
+      var demande = 'Résume en 3 à 5 phrases simples, en français, ';
+      var corps = texte ? demande + (pret ? 'le problème et sa résolution' : 'ce problème, sans le résoudre') + ' :\n\n' + texte : JSON.stringify({ img: img, q: demande + 'le problème sur cette photo, sans le résoudre.' });
+      var avant = zone.value;
+      zone.value = ''; auto = '';
+      zone.placeholder = 'Résumé en cours...';
+      fetch('https://pdfetudiants.chilymedi7.workers.dev', { method: 'POST', body: corps })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
+        .then(function (t) {
+          if (!zone.value.trim()) { zone.value = t.trim(); auto = zone.value; }
+          zone.placeholder = 'Notes de votre résumé';
+        })
+        .catch(function () { if (!zone.value) zone.value = avant; zone.placeholder = 'Résumé impossible. Réessayez.'; });
+    }
+
+    function choisir() {
+      img = '';
+      var f = document.getElementById('photo').files[0];
+      var a = document.getElementById('apercu');
+      a.style.display = 'none';
+      if (!f) return;
+      var u = URL.createObjectURL(f);
+      var i = new Image();
+      i.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(i.width, i.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+        c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+        img = c.toDataURL('image/jpeg', 0.8);
+        a.src = img; a.style.display = 'block';
+        URL.revokeObjectURL(u);
+      };
+      i.onerror = function () { alert('Image illisible.'); };
+      i.src = u;
+    }
+
+    function val(id) { return document.getElementById(id).value.trim(); }
+
+    function effacer() {
+      ['titre', 'nom', 'postnom', 'prenom', 'classe', 'projet'].forEach(function (id) { document.getElementById(id).value = ''; });
+      ex.value = ''; res.textContent = ''; pret = ''; img = ''; auto = '';
+      zone.placeholder = 'Notes de votre résumé';
+      document.getElementById('photo').value = '';
+      document.getElementById('apercu').style.display = 'none';
+    }
+
+    function repondre() {
+      var q = ex.value.trim();
+      if (!q && !img) return;
+      pret = '';
+      if (auto && zone.value === auto) zone.value = '';
+      auto = '';
+      zone.placeholder = 'Notes de votre résumé';
+      res.textContent = 'Recherche de la réponse...';
+      fetch('https://pdfetudiants.chilymedi7.workers.dev', { method: 'POST', body: img ? JSON.stringify({ img: img, q: q }) : q })
+        .then(function (r) {
+          return r.text().then(function (t) {
+            res.textContent = (q || 'Exercice en photo') + '\n\n' + t;
+            if (r.ok) pret = res.textContent;
+          });
+        })
+        .catch(function () { res.textContent = 'Vérifiez votre connexion.'; });
+    }
+
+    function creerPDF() {
+      var projet = val('projet');
+      if (!pret && !projet) { alert("Touchez d'abord Résoudre, ou écrivez vos notes de résumé."); return; }
+      var texte = 'Noms : ' + val('nom') + '\nPost-nom : ' + val('postnom') + '\nPrénoms : ' + val('prenom') + '\nClasse ou cycle : ' + val('classe');
+      if (pret) texte += '\n\n' + pret;
+      if (projet) texte += '\n\nRÉSUMÉ\n' + projet;
+      var doc = new jspdf.jsPDF();
+      doc.setFontSize(16);
+      var y = 20;
+      var titre = val('titre').toUpperCase();
+      if (titre) {
+        doc.splitTextToSize(titre, 170).forEach(function (t) {
+          var l = doc.getTextWidth(t);
+          doc.text(t, 105 - l / 2, y);
+          doc.line(105 - l / 2, y + 1.5, 105 + l / 2, y + 1.5);
+          y += 9;
+        });
+        y += 4;
+      }
+      doc.text('PDF Étudiants', 15, y);
+      doc.setFontSize(12);
+      y += 12;
+      doc.splitTextToSize(texte, 180).forEach(function (ligne) {
+        if (y > 282) { doc.addPage(); y = 20; }
+        var x = 15;
+        if (ligne === 'RÉSUMÉ') { var l = doc.getTextWidth(ligne); x = 105 - l / 2; doc.line(x, y + 1, x + l, y + 1); }
+        doc.text(ligne, x, y);
+        y += 7;
+      });
+      if (y > 275) { doc.addPage(); y = 20; }
+      doc.text('Devenir sponsor : Medi chily, +243993300388', 15, y + 7);
+      doc.save('mon-exercice.pdf');
+    }
+  </script>
 </body>
 </html>
