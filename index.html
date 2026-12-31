@@ -49,6 +49,7 @@
     button:active { transform: scale(0.97); }
     .btn-primary { background: var(--primary); color: white; }
     .btn-secondary { background: #eff6ff; color: var(--primary-dark); }
+    .btn-whatsapp { background: #128c4a; color: white; }
     .btn-danger { background: #fef2f2; color: #dc2626; }
     #apercu { max-width: 100%; border-radius: 12px; margin-top: 12px; display: none; }
     #res {
@@ -102,6 +103,7 @@
     <button class="btn-primary" onclick="repondre()">Résoudre</button>
     <button class="btn-secondary" onclick="resumer()">Résumé</button>
     <button class="btn-primary" onclick="creerPDF()">Créer mon PDF</button>
+    <button class="btn-whatsapp" onclick="partager()">Partager sur WhatsApp</button>
     <button class="btn-danger" onclick="effacer()">Effacer</button>
   </div>
 
@@ -185,6 +187,24 @@
     }
 
     function creerPDF() {
+      var doc = fabriquerPDF();
+      if (doc) doc.save('mon-exercice.pdf');
+    }
+
+    function partager() {
+      var doc = fabriquerPDF();
+      if (!doc) return;
+      var fichier = new File([doc.output('blob')], 'mon-exercice.pdf', { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
+        navigator.share({ files: [fichier], title: 'Mon exercice' })
+          .catch(function (e) { if (e.name !== 'AbortError') alert('Partage impossible. Touchez Créer mon PDF, puis joignez-le dans WhatsApp.'); });
+      } else {
+        doc.save('mon-exercice.pdf');
+        alert('PDF téléchargé. Ouvrez WhatsApp et joignez-le comme document.');
+      }
+    }
+
+    function fabriquerPDF() {
       var projet = val('projet');
       if (!pret && !projet) { alert("Touchez d'abord Résoudre, ou écrivez vos notes de résumé."); return; }
       if (!window.jspdf) { alert('Le module PDF charge encore. Vérifiez la connexion et réessayez.'); return; }
@@ -216,7 +236,7 @@
       });
       if (y > 275) { doc.addPage(); y = 20; }
       doc.text('Devenir sponsor : Medi chily, +243993300388', 15, y + 7);
-      doc.save('mon-exercice.pdf');
+      return doc;
     }
   </script>
 </body>
